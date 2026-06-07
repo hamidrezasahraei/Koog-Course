@@ -1,0 +1,17 @@
+[versions]
+# Pinned versions for the whole course. Bumping here updates every module.
+kotlin = "2.3.10"
+kotlinx-coroutines = "1.10.2"
+kotlinx-serialization = "1.8.1"
+# Koog: latest STABLE 1.x at time of authoring (released 2026-05-21).
+koog = "1.0.0"
+
+[libraries]
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+# Koog umbrella artifact – pulls in agents, executors, tools, etc.
+koog-agents = { module = "ai.koog:koog-agents", version.ref = "koog" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
