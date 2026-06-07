@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    // Section 3+: generates KSerializer for @Serializable data classes (structured output).
+    alias(libs.plugins.kotlin.serialization)
     application
 }
 
