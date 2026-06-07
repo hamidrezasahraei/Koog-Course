@@ -12,6 +12,10 @@ repositories {
 
 dependencies {
     implementation(libs.kotlinx.coroutines.core)
+    // Section 2+: the Koog umbrella artifact (agents, tools, graph DSL, clients, ...).
+    implementation(libs.koog.agents)
+    // Section 2: one-line convenience executors (simpleOpenAIExecutor / simpleOllamaAIExecutor).
+    implementation(libs.koog.executor.llms.all)
     testImplementation(kotlin("test"))
 }
 
@@ -21,8 +25,9 @@ kotlin {
 }
 
 application {
-    // Section 1 entry point. Later sections add more runnable mains and switch this.
-    mainClass.set("com.devhelper.MainKt")
+    // Default entry point; override any example main with -PmainClass=...
+    //   ./gradlew run -PmainClass=com.devhelper.HelloAgentKt
+    mainClass.set(providers.gradleProperty("mainClass").orElse("com.devhelper.MainKt"))
 }
 
 tasks.test {
