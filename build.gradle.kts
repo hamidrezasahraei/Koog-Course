@@ -18,6 +18,8 @@ dependencies {
     implementation(libs.koog.agents)
     // Section 2: one-line convenience executors (simpleOpenAIExecutor / simpleOllamaAIExecutor).
     implementation(libs.koog.executor.llms.all)
+    // Section 6: vector storage for RAG + semantic memory.
+    implementation(libs.koog.rag.vector)
     testImplementation(kotlin("test"))
 }
 
