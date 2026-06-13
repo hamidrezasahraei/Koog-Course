@@ -15,3 +15,6 @@ build/
 .env
 *.local
 local.properties
+
+# Section 6 cross-session memory store (runtime artifact)
+.devhelper-memory.json
