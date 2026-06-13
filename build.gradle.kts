@@ -20,6 +20,8 @@ dependencies {
     implementation(libs.koog.executor.llms.all)
     // Section 6: vector storage for RAG + semantic memory.
     implementation(libs.koog.rag.vector)
+    // Section 7: MCP client integration (beta module — see API note in McpAgent.kt).
+    implementation(libs.koog.agents.mcp)
     testImplementation(kotlin("test"))
 }
 

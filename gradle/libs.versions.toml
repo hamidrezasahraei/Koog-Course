@@ -19,6 +19,8 @@ koog-agents = { module = "ai.koog:koog-agents", version.ref = "koog" }
 koog-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all", version.ref = "koogBeta" }
 # Section 6: vector storage for RAG + semantic memory (embedder + similarity search backends).
 koog-rag-vector = { module = "ai.koog:rag-vector", version.ref = "koogBeta" }
+# Section 7: MCP client integration.
+koog-agents-mcp = { module = "ai.koog:agents-mcp", version.ref = "koogBeta" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
