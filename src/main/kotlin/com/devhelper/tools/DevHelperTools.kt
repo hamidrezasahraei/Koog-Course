@@ -46,15 +46,20 @@ class DevHelperTools : ToolSet {
         @LLMDescription("The topic or query to look up, e.g. 'kotlin coroutines'.") query: String,
     ): String {
         println("  [tool] lookupDocs(\"$query\") on ${Thread.currentThread().name}")
-        // Canned "docs" so the course runs offline with no real doc service.
+        val q = query.lowercase()
         return when {
-            "coroutine" in query.lowercase() ->
+            // Simulated transient outage — we MODEL failure by RETURNING an error string,
+            // not by throwing. (A thrown @Tool is captured as a Failure result anyway, but the
+            // return-a-value convention keeps tool contracts explicit.)
+            "down" in q || "outage" in q ->
+                "ERROR: documentation service is unavailable for '$query'. Try again later."
+            "coroutine" in q ->
                 "Coroutines are Kotlin's lightweight concurrency. `suspend` functions can pause " +
-                    "without blocking a thread; launch them with `launch`/`async` in a CoroutineScope."
-            "koog" in query.lowercase() ->
+                        "without blocking a thread; launch them with `launch`/`async` in a CoroutineScope."
+            "koog" in q ->
                 "Koog is a JetBrains JVM framework for building LLM agents: executors, tools, " +
-                    "graph strategies, RAG, memory, MCP, and a Ktor plugin."
-            else -> "No canned docs for '$query'. (This is a demo lookup tool.)"
+                        "graph strategies, RAG, memory, MCP, and a Ktor plugin."
+            else -> ""   // no docs found for this topic — an honest empty result (NOT error(...))
         }
     }
 }

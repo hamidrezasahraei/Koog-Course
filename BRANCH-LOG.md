@@ -100,17 +100,21 @@ Branched from: `section-04` final commit.
 We refactor the agent to an explicit graph: `strategy("dev-helper") { ... }` with
 `nodeLLMRequest`, `nodeExecuteTools`, and `nodeLLMSendToolResults`, wired by typed edges
 (`forwardTo` + `onToolCalls` / `onTextMessage`). The payoff is the **conditional retry edge**:
-if `nodeExecuteTools` returns empty results or a `ToolResultKind.Failure`, we loop back to the
-LLM with a nudge instead of forwarding junk; `maxIterations` caps the loop. The file ends with a
+tool results ALWAYS go back to the model via `nodeLLMSendToolResults`; the retry branches off
+`sendResults` — when the model emits our `NO_ANSWER` token (read via `assistant.textContent()`),
+we loop back to `request` with a nudge. `maxIterations` caps the loop. `lookupDocs` returns `""`
+for unknown topics and an `"ERROR: …"` string on a simulated outage. The file ends with a
 comment contrasting graph vs. functional strategies.
 
 API note (say on camera): edges connect nodes with the infix `forwardTo` (member of the node),
 then refine with `onToolCalls { }` / `onTextMessage { }` / `onCondition { }` / `transformed { }`.
-There's no `onAssistantMessage`; route final text with `onTextMessage`.
+There's no `onAssistantMessage`; route final text with `onTextMessage`. Parallel tool execution
+is opt-in via `nodeExecuteTools(parallel = true)`; the OpenAI client is wrapped in
+`RetryingLLMClient` (auto-retry transient failures).
 
 Checkpoint tags:
 - `ch-5.2-graph` — explicit `strategy { }` graph (request / execute-tools / send-results).
-- `ch-5.3-conditional-retry` — conditional edge that loops on empty/failed tool results.
+- `ch-5.3-conditional-retry` — retry branches off `nodeLLMSendToolResults` on a `NO_ANSWER` token.
 
 Snapshots: `code/ch-05-start` (== `ch-04-end`), `code/ch-05-end`.
 

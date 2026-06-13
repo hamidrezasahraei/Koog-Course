@@ -2,6 +2,7 @@ package com.devhelper.llm
 
 import ai.koog.prompt.executor.clients.openai.OpenAILLMClient
 import ai.koog.prompt.executor.clients.openai.OpenAIModels
+import ai.koog.prompt.executor.clients.retry.RetryingLLMClient
 import ai.koog.prompt.executor.llms.MultiLLMPromptExecutor
 import ai.koog.prompt.executor.ollama.client.OllamaClient
 import ai.koog.prompt.executor.ollama.client.OllamaModels
@@ -23,11 +24,15 @@ object Providers {
     /**
      * One executor, multiple providers. `MultiLLMPromptExecutor(vararg LLMClient)` — each
      * client already knows its provider, so the agent dispatches by the chosen model.
+     *
+     * The OpenAI client is wrapped in [RetryingLLMClient], which transparently retries transient
+     * failures (timeouts, 429/5xx) with backoff — default `RetryConfig.DEFAULT` (3 attempts).
+     * Every agent built from this executor inherits that resilience for free.
      */
     val executor: MultiLLMPromptExecutor by lazy {
         MultiLLMPromptExecutor(
-            OpenAILLMClient(openAiKey),   // cloud (needs OPENAI_API_KEY)
-            OllamaClient(),               // free local (needs `ollama serve`)
+            RetryingLLMClient(OpenAILLMClient(openAiKey)),   // cloud + auto-retry (needs OPENAI_API_KEY)
+            OllamaClient(),                                  // free local (needs `ollama serve`)
         )
     }
 
