@@ -1,0 +1,16 @@
+# Section 8 — server configuration.
+#
+# Secrets are NEVER stored here. We configure the Koog Ktor plugin in code (see ChatServer.kt)
+# and read provider keys from the environment there. This file just sets the HTTP port and
+# documents the provider/observability values the deployment expects from the environment.
+
+ktor:
+  deployment:
+    port: 8080
+
+# Environment variables the server uses (read in code, not from this file):
+#   OPENAI_API_KEY        - enables the OpenAI provider in the Koog plugin
+#   LANGFUSE_PUBLIC_KEY    \
+#   LANGFUSE_SECRET_KEY     > if set, traces export to Langfuse; otherwise console tracing
+#   LANGFUSE_HOST         /
+#   PORT                  - overrides the port above

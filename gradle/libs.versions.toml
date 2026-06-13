@@ -9,6 +9,9 @@ koog = "1.0.0"
 # rag-vector, Ktor plugin). Latest published is 1.0.0-beta-preview7. Pinned separately so the
 # whole beta set bumps together; flipping `koog` to "1.0.0-preview7" gives a fully coherent line.
 koogBeta = "1.0.0-beta-preview7"
+# Ktor server (Section 8) — matches the Ktor version Koog already pulls (3.3.3).
+ktor = "3.3.3"
+logback = "1.5.18"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
@@ -21,6 +24,14 @@ koog-executor-llms-all = { module = "ai.koog:prompt-executor-llms-all", version.
 koog-rag-vector = { module = "ai.koog:rag-vector", version.ref = "koogBeta" }
 # Section 7: MCP client integration.
 koog-agents-mcp = { module = "ai.koog:agents-mcp", version.ref = "koogBeta" }
+# Section 8: the Koog Ktor server plugin (configure providers + run agents from routes).
+koog-ktor = { module = "ai.koog:koog-ktor", version.ref = "koogBeta" }
+# Section 8: Ktor server for the /chat endpoint.
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

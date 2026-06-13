@@ -22,6 +22,14 @@ dependencies {
     implementation(libs.koog.rag.vector)
     // Section 7: MCP client integration (beta module — see API note in McpAgent.kt).
     implementation(libs.koog.agents.mcp)
+    // Section 8: Koog Ktor server plugin.
+    implementation(libs.koog.ktor)
+    // Section 8: Ktor server + logging backend.
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+    implementation(libs.logback.classic)
     testImplementation(kotlin("test"))
 }
 
