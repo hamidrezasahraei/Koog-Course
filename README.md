@@ -1,96 +1,161 @@
-# Dev Helper — Kotlin AI Agents with Koog
+# Koog Course Project – Kotlin AI Agents Framework
 
-Example project for the Udemy course **"Kotlin AI Agents with Koog"**. We build a small
-developer-assistant agent ("Dev Helper") step by step, one concept per lecture.
+A comprehensive 8-section Udemy course building AI agents with **Koog 1.0.0** on the JVM.
 
-- **Language/Build:** Kotlin `2.3.10`, Gradle `8.14` (via wrapper), **JDK 17 toolchain**
-  (Gradle auto-provisions JDK 17 if your machine only has a newer JDK).
-- **Koog version:** core & features on stable `1.0.0` (released 2026-05-21); the modules that
-  only exist in the beta stream — simple executors, `rag-vector`, MCP, the Ktor plugin — on
-  `1.0.0-beta-preview7`. Both pinned in [`gradle/libs.versions.toml`](gradle/libs.versions.toml)
-  (`koog` and `koogBeta`); set `koog` to `1.0.0-preview7` for a fully coherent beta line.
-- **Primary LLM provider:** OpenAI `GPT-4o`, key read from the `OPENAI_API_KEY` env var.
-- **Free local fallback:** Ollama running `llama3.2`.
+## Course Overview
 
-## Prerequisites
+This project demonstrates how to build production-grade LLM-powered agents in Kotlin using the **Koog framework**. Each section introduces new concepts, APIs, and patterns, from hello-world agents to a full HTTP server with observability.
+
+### Sections
+
+1. **Section 1: Hello World** — Simple agent setup with Koog core
+2. **Section 2: Multiple Providers** — OpenAI + Ollama (local LLM)
+3. **Section 3: Structured Output** — Type-safe JSON parsing from LLMs
+4. **Section 4: Tools & Multi-Provider Executor** — LLM tool-calling patterns
+5. **Section 5: Graph Strategies** — Explicit agent control flow with retry edges
+6. **Section 6: Reliability & Memory** — Persistence, history compression, RAG, fact storage
+7. **Section 7: MCP & Provider Switching** — Model Context Protocol servers, runtime provider switching
+8. **Section 8: Production Server** — Ktor HTTP endpoint with OpenTelemetry tracing
+
+## Tech Stack
+
+- **Kotlin** 2.3.10
+- **Gradle** 8.14, JDK 17
+- **Koog Framework:**
+  - `1.0.0` stable (core, features, agents)
+  - `1.0.0-beta-preview7` (beta: executors, RAG, MCP, Ktor)
+- **LLM Providers:** OpenAI, Ollama (local)
+- **Observability:** OpenTelemetry + Langfuse
+- **Web Server:** Ktor 3.3.3 + Netty
+
+## Getting Started
+
+### Prerequisites
 
 ```bash
-# OpenAI (primary) — never hardcode this; export it in your shell:
+java -version  # JDK 17+
+./gradlew --version
 export OPENAI_API_KEY="sk-..."
-
-# Ollama (free local fallback) — install from https://ollama.com, then:
-ollama pull llama3.2
-ollama serve   # usually already running as a service
 ```
 
-> The repo never stores secrets. Keys are read from the environment only. A `.env` file is
-> git-ignored if you prefer to keep one locally and `source` it before running.
-
-## Running
+### Run Examples
 
 ```bash
-./gradlew build          # compile everything
-./gradlew run            # run the section's default main
-# Run a specific example main directly:
-./gradlew run -PmainClass=com.devhelper.HelloAgentKt
+# Section 1: Hello World
+./gradlew run -PmainClass=com.devhelper.hello.HelloAgentKt
+
+# Section 4: Tool Calling
+./gradlew run -PmainClass=com.devhelper.tools.agent.ToolAgentKt
+
+# Section 6: RAG
+./gradlew run -PmainClass=com.devhelper.rag.RagAgentKt
+
+# Section 8: HTTP Server
+./gradlew run -PmainClass=com.devhelper.server.ChatServerKt
+
+# Test server
+curl -s localhost:8080/chat \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"What is 6*7?"}'
 ```
 
-### Runnable examples (grows each section)
+## Key Patterns
 
-Every example main lives in its own package so each file can have its own `main()`.
-
-| Command (`./gradlew run -PmainClass=...`)        | Section | What it shows                         |
-|--------------------------------------------------|---------|---------------------------------------|
-| `com.devhelper.MainKt`                           | —       | Welcome / launcher (default)          |
-| `com.devhelper.hello.HelloAgentKt`               | 2       | First agent on OpenAI GPT-4o          |
-| `com.devhelper.local.LocalAgentKt`               | 2       | Same agent on free local Ollama       |
-| `com.devhelper.structured.StructuredAgentKt`     | 3       | Typed structured output + fix/retry   |
-| `com.devhelper.tools.agent.ToolAgentKt`          | 4       | Agent selecting among multiple tools  |
-| `com.devhelper.tools.streaming.StreamingAgentKt` | 4       | Streaming tokens to stdout            |
-| `com.devhelper.tools.parallel.ParallelToolsAgentKt` | 4    | Parallel tool calls                   |
-| `com.devhelper.graph.StrategyAgentKt`            | 5       | Explicit graph + conditional retry    |
-| `com.devhelper.reliability.PersistenceAgentKt`   | 6       | Persistence / checkpointing           |
-| `com.devhelper.compression.CompressionAgentKt`   | 6       | History compression                   |
-| `com.devhelper.rag.RagAgentKt`                   | 6       | RAG over docs/ (embeddings)           |
-| `com.devhelper.memory.MemoryAgentKt`             | 6       | Cross-session memory (`--args=recall`)|
-| `com.devhelper.mcp.McpAgentKt`                    | 7       | MCP tools merged in (needs Node/npx)  |
-| `com.devhelper.switching.ProviderSwitchAgentKt`  | 7       | OpenAI↔Ollama mid-chat, same history   |
-| `com.devhelper.server.ChatServerKt`              | 8       | Ktor `POST /chat` server + OTel        |
-| `com.devhelper.eval.EvalScriptKt`                | 8       | 3-prompt pass/fail eval harness        |
-
-### Section 8 — running the server
-
-```bash
-./gradlew run -PmainClass=com.devhelper.server.ChatServerKt   # starts on :8080
-curl -s localhost:8080/chat -H 'Content-Type: application/json' -d '{"message":"What is 6*7?"}'
-# -> {"answer":"42"}
+### Multi-Provider Executor
+```kotlin
+val executor = MultiLLMPromptExecutor(
+  RetryingLLMClient(OpenAILLMClient(openAiKey)),
+  OllamaClient()
+)
+val response = executor.execute(prompt, OpenAIModels.Chat.GPT4o)
 ```
 
-Tracing: set `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` (and optionally `LANGFUSE_HOST`) to
-export traces to Langfuse; if unset, the agent logs traces to the console instead. The input
-guardrail blocks a small set of disallowed topics before the request reaches the LLM.
+### Tool Calling
+```kotlin
+class DevHelperTools : ToolSet {
+  @Tool
+  fun calculator(a: Int, b: Int) = a + b
+}
+```
 
-## How branches map to course sections
+### Graph Strategies
+```kotlin
+strategy<String, String> {
+  edge(request forwardTo tools)
+  edge(tools forwardTo results)
+  edge(results forwardTo request onToolCalls { true })
+  edge(results forwardTo nodeFinish onTextMessage { true })
+}
+```
 
-Each section is its own git branch, branched from the previous section's final commit.
-`main` tracks the end of Section 8.
+### RAG
+```kotlin
+val storage = InMemoryTextDocumentEmbeddingStorage(embedder, JVMDocumentProvider)
+storage.add(docs)
+val results = storage.search(SimilaritySearchRequest("query", limit = 2))
+```
 
-| Branch       | Section | Concept                                                        |
-|--------------|---------|----------------------------------------------------------------|
-| `section-01` | 1       | Project skeleton (no Koog yet)                                 |
-| `section-02` | 2       | First agent (OpenAI) + free local Ollama fallback             |
-| `section-03` | 3       | Structured output + config (temperature, system prompt)       |
-| `section-04` | 4       | Tools: `ToolSet` / `ToolRegistry`, streaming, parallel calls  |
-| `section-05` | 5       | Graph workflow (`strategy { ... }`) with conditional retry    |
-| `section-06` | 6       | Persistence, history compression, RAG, cross-session memory   |
-| `section-07` | 7       | MCP tools + runtime provider switching (OpenAI ↔ Ollama)      |
-| `section-08` | 8       | Ktor server, OpenTelemetry/Langfuse, guardrails + eval        |
+### Ktor Server
+```kotlin
+install(Koog) {
+  llm { openAI(key); ollama() }
+  agentConfig { ... }
+}
+routing {
+  post("/chat") {
+    val answer = aiAgent(request.message, model)
+    call.respond(ChatResponse(answer))
+  }
+}
+```
 
-### Downloadable snapshots
+## Environment Variables
 
-For students who don't use git, every section is also exported as a plain, runnable copy under
-[`code/`](code/): `code/ch-0N-start/` (state at the start of the section) and
-`code/ch-0N-end/` (state at the end). `ch-0N-end` equals `ch-0(N+1)-start`.
+- `OPENAI_API_KEY` – OpenAI API key (required for most sections)
+- `OLLAMA_BASE_URL` – Ollama server (default: http://localhost:11434)
+- `LANGFUSE_PUBLIC_KEY` – Observability (optional)
+- `LANGFUSE_SECRET_KEY` – Observability (optional)
 
-See [`BRANCH-LOG.md`](BRANCH-LOG.md) for a per-section "what changed" narration and the full
-list of checkpoint tags.
+## Verification Reports
+
+All APIs verified end-to-end:
+- **SECTION6-VERIFY-REPORT.md** – Persistence, Compression, RAG, Memory
+- **SECTION7-VERIFY-REPORT.md** – MCP integration, provider switching
+- **SECTION8-VERIFY-REPORT.md** – Ktor server, OpenTelemetry tracing
+
+## Project Structure
+
+```
+src/main/kotlin/com/devhelper/
+├── hello/          §1 – Hello world
+├── local/          §2 – Ollama
+├── structured/     §3 – Structured output
+├── tools/          §4 – Tool calling
+├── graph/          §5 – Graph strategies
+├── reliability/    §6 – Persistence
+├── rag/            §6 – RAG
+├── memory/         §6 – Facts
+├── mcp/            §7 – MCP
+├── switching/      §7 – Provider switching
+├── server/         §8 – Ktor server
+└── llm/            Shared – Providers & executors
+```
+
+## Git History
+
+Linear history with section tags:
+```
+ch-01-end, ch-02-end, ..., ch-08-end
+```
+
+## License
+
+See LICENSE file.
+
+## Contact
+
+For course inquiries: hamidrezashr@gmail.com
+
+---
+
+Built with **Koog** — The JVM framework for LLM agents.
